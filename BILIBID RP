@@ -1,0 +1,223 @@
+-- TEMZ BILIBID VERSION
+-- temz (TEMZ-ONLY)
+
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+-- Window with TEMZY
+local Window = Rayfield:CreateWindow({
+    Name = "TEMZ BILIBID VERSION",
+    LoadingTitle = "TEMZ BILIBID VERSION",
+    LoadingSubtitle = "by Temzy",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "TEMZ_Config",
+        FileName = "TEMZ_Main"
+    },
+    KeySystem = true,
+    KeySettings = {
+        Title = "TEMZ BILIBID VERSION Key",
+        Subtitle = "ENTER THE KEY boy!",
+        Note = "ANO KAYA KEY🤔",
+        FileName = "TEMZ_KeySave",
+        SaveKey = true,
+        GrabKeyFromSite = false,
+        Key = {"TEMZ-ONLY"} -- hidden
+    }
+})
+
+-- Tabs
+local MainTab = Window:CreateTab("Main", 4483362458)
+local BilibidTab = Window:CreateTab("Bilibid RP", 4483362458)
+
+-- URLs / Place ID
+local SLAP_GIVER_URL = "https://gist.githubusercontent.com/himselfco/d8dfbaf738237d62db8643affa23f4a9/raw/64851dcf9d49b27a60ee3cfa1f536c7312f8e6dc/slapgiverrrupload.lua"
+local AUTOLOAD_URL = "https://pastefy.app/SYcv3KG0" -- queue on teleport
+local PLACE_ID = 78033759 -- Bilibid RP placeId
+
+-- Helper functions
+local function buildLoaderString(url)
+    return ('loadstring(game:HttpGet(%q, true))()'):format(url)
+end
+
+local function tryQueueOnTeleport(loader)
+    local queued = false
+    if queue_on_teleport and type(queue_on_teleport) == "function" then
+        pcall(function() queue_on_teleport(loader); queued = true end)
+        if queued then return true end
+    end
+    local qfunc = (getgenv and getgenv().queue_on_teleport) or (_G and _G.queue_on_teleport)
+    if qfunc and type(qfunc) == "function" then
+        pcall(function() qfunc(loader); queued = true end)
+    end
+    return queued
+end
+
+-- ===========================
+-- MAIN TAB
+-- ===========================
+
+-- Fly
+local flyEnabled = false
+local flySpeed = 50
+local flyColor = Color3.fromRGB(0,255,255)
+
+MainTab:CreateToggle({
+    Name = "Fly",
+    CurrentValue = false,
+    Callback = function(val)
+        flyEnabled = val
+        Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="Fly "..(flyEnabled and "enabled!" or "disabled!"), Duration=3})
+        local player = game.Players.LocalPlayer
+        local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if flyEnabled and hrp then
+            local bodyVelocity = Instance.new("BodyVelocity")
+            bodyVelocity.Velocity = Vector3.new(0,0,0)
+            bodyVelocity.MaxForce = Vector3.new(1e5,1e5,1e5)
+            bodyVelocity.Name = "TEMZFlyVelocity"
+            bodyVelocity.Parent = hrp
+            spawn(function()
+                while flyEnabled and hrp and bodyVelocity.Parent do
+                    bodyVelocity.Velocity = hrp.CFrame.LookVector * flySpeed
+                    task.wait(0.05)
+                end
+                if bodyVelocity then bodyVelocity:Destroy() end
+            end)
+        elseif not flyEnabled then
+            if hrp:FindFirstChild("TEMZFlyVelocity") then
+                hrp.TEMZFlyVelocity:Destroy()
+            end
+        end
+    end
+})
+
+MainTab:CreateSlider({
+    Name = "Fly Speed",
+    Range = {10, 200},
+    Increment = 5,
+    Suffix = "Studs",
+    CurrentValue = flySpeed,
+    Callback = function(val)
+        flySpeed = val
+    end
+})
+
+MainTab:CreateColorPicker({
+    Name = "Fly Color",
+    Default = flyColor,
+    Callback = function(color)
+        flyColor = color
+    end
+})
+
+-- ESP
+local espEnabled = false
+local espColor = Color3.fromRGB(255,0,0)
+
+MainTab:CreateToggle({
+    Name = "ESP [TEMZ]",
+    CurrentValue = false,
+    Callback = function(val)
+        espEnabled = val
+        Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="ESP "..(espEnabled and "enabled!" or "disabled!"), Duration=3})
+        -- ESP logic here (optional)
+    end
+})
+
+MainTab:CreateColorPicker({
+    Name = "ESP Color",
+    Default = espColor,
+    Callback = function(color)
+        espColor = color
+        -- ESP box color change
+    end
+})
+
+-- Aimbot
+local aimbotEnabled = false
+
+MainTab:CreateToggle({
+    Name = "Aimbot [TEMZ]",
+    CurrentValue = false,
+    Callback = function(val)
+        aimbotEnabled = val
+        Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="Aimbot "..(aimbotEnabled and "enabled!" or "disabled!"), Duration=3})
+        -- Aimbot logic here (optional)
+    end
+})
+
+-- ===========================
+-- BILIBID RP TAB
+-- ===========================
+
+-- READ ME
+BilibidTab:CreateButton({
+    Name = "READ ME",
+    Callback = function()
+        local readWin = Rayfield:CreateWindow({
+            Name = "📖 READ ME - BILIBID RP",
+            LoadingTitle = "TEMZ READ ME",
+            LoadingSubtitle = "Instructions",
+            ConfigurationSaving = { Enabled = false }
+        })
+        local tab = readWin:CreateTab("Instructions", 4483362458)
+        tab:CreateParagraph({
+            Title = "📢 IMPORTANT",
+            Content = "FIRST: PUNTA KA SA LARO NG BILIBID\n\nDUN MUNA EXECUTE ANG SCRIPT.\n\nGAGANA LANG ANG SCRIPT KAPAG ANG OWNER NG SKIN AY NAGLARO.\n\nMAKUKUHA MO ANG KANYANG SKIN.\n\nCLICK MO NA LANG SA IBABA 'JOIN GAME'."
+        })
+    end
+})
+
+-- JOIN GAME
+BilibidTab:CreateButton({
+    Name = "🎮 JOIN GAME (Bilibid RP)",
+    Callback = function()
+        local Players = game:GetService("Players")
+        local TeleportService = game:GetService("TeleportService")
+        local localPlayer = Players.LocalPlayer
+        local loader = buildLoaderString(AUTOLOAD_URL)
+
+        pcall(function()
+            if getgenv then getgenv().TEMZ_SKIP_KEY = true else _G.TEMZ_SKIP_KEY = true end
+        end)
+
+        local queued = tryQueueOnTeleport(loader)
+        if queued then
+            Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="Script queued for execution after teleport. Teleporting...", Duration=4})
+            pcall(function() TeleportService:Teleport(PLACE_ID, localPlayer) end)
+            return
+        end
+
+        local ok, _ = pcall(function()
+            if setclipboard then setclipboard(loader) elseif toclipboard then toclipboard(loader) end
+        end)
+
+        if ok then
+            Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="queue_on_teleport unavailable. Loader copied to clipboard. Teleporting... Paste & run after joining.", Duration=6})
+            pcall(function() TeleportService:Teleport(PLACE_ID, localPlayer) end)
+            return
+        end
+
+        Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="Cannot queue or copy. Manually copy this loader then teleport: "..loader, Duration=8})
+        pcall(function() TeleportService:Teleport(PLACE_ID, localPlayer) end)
+    end
+})
+
+-- MAIN SCRIPT BILIBID RP
+BilibidTab:CreateButton({
+    Name = "MAIN SCRIPT BILIBID RP",
+    Callback = function()
+        Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="Downloading and running MAIN SCRIPT...", Duration=3})
+        local ok, err = pcall(function()
+            local raw = game:HttpGet(SLAP_GIVER_URL, true)
+            local fn = loadstring(raw)
+            if not fn then error("loadstring returned nil") end
+            fn()
+        end)
+        if ok then
+            Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="MAIN SCRIPT executed successfully.", Duration=4})
+        else
+            Rayfield:Notify({Title="TEMZ BILIBID VERSION", Content="Error executing MAIN SCRIPT: "..tostring(err), Duration=6})
+            warn("[TEMZ BILIBID VERSION] MAIN SCRIPT error:", err)
+        end
+    end
+})
